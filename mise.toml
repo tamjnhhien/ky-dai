@@ -1,5 +1,6 @@
 # Khai báo phiên bản ngôn ngữ ở đây. Máy bạn (chạy `mise install`) và CI dùng chung file này.
 [tools]
 node = "22"
-# java = "temurin-21"
-# go = "latest"
+emsdk = "7.0.5"
+cmake = "4"
+ninja = "1"
