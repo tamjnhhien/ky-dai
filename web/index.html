@@ -3,9 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Kỳ Đài</title>
-<!-- Cố ý không có CSS: repo mẫu mà có giao diện thì 25 trang sẽ mặc chung một áo. -->
 <main>
   <h1>Kỳ Đài</h1>
-  <p>Bàn cờ có đối thủ máy, và máy chịu cho bạn xem nó đang nghĩ gì.</p>
+  <p id="probe">Đang nạp lõi WASM...</p>
 </main>
+<script type="module">
+  import { createEngine } from "./core.js";
+  const engine = await createEngine();
+  document.getElementById("probe").textContent = engine.send("uci").join(" | ");
+</script>
 </html>
