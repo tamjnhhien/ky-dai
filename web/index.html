@@ -1,15 +1,121 @@
 <!doctype html>
 <html lang="vi">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Kỳ Đài</title>
-<main>
-  <h1>Kỳ Đài</h1>
-  <p id="probe">Đang nạp lõi WASM...</p>
-</main>
-<script type="module">
-  import { createEngine } from "./core.js";
-  const engine = await createEngine();
-  document.getElementById("probe").textContent = engine.send("uci").join(" | ");
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kỳ Đài</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23f0d5a4' stroke='%232a1a10' stroke-width='6'/%3E%3Cpath d='M21 21L43 43M43 21L21 43' stroke='%239c2f1b' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Podkova:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="kd">
+    <div class="chia">
+      <main class="ban-khu">
+        <svg class="nen-go" viewBox="0 0 900 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <filter id="van" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".0035 .085" numOctaves="4" seed="11"></feTurbulence>
+              <feColorMatrix values="0 0 0 0 .27  0 0 0 0 .13  0 0 0 0 .05  0 2.6 0 0 -1.05"></feColorMatrix>
+            </filter>
+            <filter id="tho" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".012 .5" numOctaves="2" seed="4"></feTurbulence>
+              <feColorMatrix values="0 0 0 0 1  0 0 0 0 .87  0 0 0 0 .66  0 0 1.6 0 -.72"></feColorMatrix>
+            </filter>
+          </defs>
+          <rect width="900" height="900" fill="#c99a62"></rect>
+          <rect width="900" height="900" filter="url(#van)" opacity=".5"></rect>
+          <rect width="900" height="900" filter="url(#tho)" opacity=".42"></rect>
+          <path d="M0 226H900M0 452H900M0 678H900" stroke="#2a1a10" stroke-opacity=".62" stroke-width="3"></path>
+          <path d="M0 229H900M0 455H900M0 681H900" stroke="#f4e3c1" stroke-opacity=".4" stroke-width="2"></path>
+        </svg>
+
+        <div class="dau-ban">
+          <h1>Kỳ Đài</h1>
+          <p id="status-text" class="trang-thai" role="status" aria-live="polite">Tới lượt bạn</p>
+        </div>
+
+        <div class="san-co">
+          <div id="board-host" class="khung-ban">
+            <div class="luoi-nut" role="group" aria-label="Bàn cờ 3×3">
+              <button type="button" class="o" data-square="1" aria-label="góc trên trái"></button>
+              <button type="button" class="o" data-square="2" aria-label="giữa trên"></button>
+              <button type="button" class="o" data-square="3" aria-label="góc trên phải"></button>
+              <button type="button" class="o" data-square="4" aria-label="giữa trái"></button>
+              <button type="button" class="o" data-square="5" aria-label="chính giữa"></button>
+              <button type="button" class="o" data-square="6" aria-label="giữa phải"></button>
+              <button type="button" class="o" data-square="7" aria-label="góc dưới trái"></button>
+              <button type="button" class="o" data-square="8" aria-label="giữa dưới"></button>
+              <button type="button" class="o" data-square="9" aria-label="góc dưới phải"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="thanh-duoi">
+          <div class="nhom-muc" role="group" aria-label="Máy nhìn trước bao xa">
+            <div class="day-muc">
+              <button type="button" class="nut-muc" data-level="1" aria-pressed="false" aria-label="Mức 1">1</button>
+              <button type="button" class="nut-muc" data-level="2" aria-pressed="false" aria-label="Mức 2">2</button>
+              <button type="button" class="nut-muc" data-level="3" aria-pressed="false" aria-label="Mức 3">3</button>
+              <button type="button" class="nut-muc" data-level="4" aria-pressed="false" aria-label="Mức 4">4</button>
+              <button type="button" class="nut-muc active" data-level="5" aria-pressed="true" aria-label="Mức 5">5</button>
+            </div>
+            <span id="level-caption" class="ten-muc">Máy nhìn trước tới hết ván</span>
+          </div>
+
+          <div class="nhom-nut">
+            <button type="button" id="btn-sound" class="nut-phu" aria-pressed="true" aria-label="Bật hoặc tắt tiếng gỗ khi đặt quân">Tiếng gỗ: Bật</button>
+            <button type="button" id="btn-undo" class="nut-phu">Đi lại</button>
+            <button type="button" id="btn-new" class="nut-chinh">Ván mới</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="le-cay" aria-label="Cây suy nghĩ của máy">
+        <h2 id="tree-heading">Máy đã nghĩ gì</h2>
+        <p id="tree-counts" class="dong-dem">Đang nạp lõi cờ...</p>
+
+        <div id="mobile-preview" class="ban-thu-nho" hidden>
+          <svg id="mobile-preview-svg" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <div>
+            <strong>Đang đi thử trên bàn</strong>
+            <div style="margin-top: 6px">
+              <button type="button" id="btn-close-preview" class="nut-dong-thu">Đóng đi thử</button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="tree-host"
+          class="khung-cay"
+          tabindex="0"
+          role="application"
+          aria-label="Cây suy nghĩ. Mũi tên phải đi sâu vào nhánh, trái lùi lại, lên xuống sang nhánh bên cạnh, Escape để thoát đi thử."
+        ></div>
+
+        <p id="tree-explain" class="giai-thich" aria-live="polite"></p>
+
+        <div class="chu-giai">
+          <span class="muc-chu-giai">
+            <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#2a1a10"></circle></svg>
+            máy thắng
+          </span>
+          <span class="muc-chu-giai">
+            <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#d8452a"></circle></svg>
+            bạn thắng
+          </span>
+          <span class="muc-chu-giai">
+            <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#f4e3c1" stroke="#2a1a10" stroke-width="2"></circle></svg>
+            hòa
+          </span>
+          <span class="muc-chu-giai">
+            <svg width="16" height="16" aria-hidden="true"><ellipse cx="8" cy="8" rx="4" ry="6.5" fill="#c99a62" stroke="#2a1a10" stroke-width="1.6"></ellipse></svg>
+            cắt bỏ
+          </span>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
 </html>
