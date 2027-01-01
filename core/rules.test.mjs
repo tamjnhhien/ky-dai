@@ -231,3 +231,15 @@ test("Lệnh lạ và thiếu tham số trả BAD_COMMAND và giữ nguyên th�
     );
   }
 });
+
+test("Ngân sách và tầng cây lớn hơn giới hạn int thì coi như không giới hạn", async () => {
+  const engine = await createEngine();
+  engine.send("position startpos moves 1");
+  const full = engine.send("go level 5 tree 9");
+  for (const big of ["2147483648", "4294967297", "9000000000000000000"]) {
+    const got = engine.send(`go level 5 nodes ${big} tree ${big}`);
+    assert.equal(got.length, full.length);
+    assert.equal(got.at(-1), full.at(-1));
+    assert.match(got.at(-2), /^info depth 8 /);
+  }
+});

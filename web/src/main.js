@@ -514,7 +514,9 @@ class KyDaiApp {
     this.els.levelCaption.textContent = `Máy nhìn trước ${LEVEL_LABELS[s.level]}`;
     this.els.treeHeading.textContent = s.thinking
       ? "Máy đang nghĩ"
-      : "Máy đã nghĩ gì";
+      : s.moves.length === 0
+        ? "Ván trước máy nghĩ gì"
+        : "Máy đã nghĩ gì";
 
     this.els.levelButtons.forEach((btn) => {
       const lvl = Number(btn.dataset.level);
