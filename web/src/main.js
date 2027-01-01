@@ -242,7 +242,12 @@ class KyDaiApp {
   syncSoundButton() {
     const muted = this.audio.muted;
     this.els.soundBtn.setAttribute("aria-pressed", String(!muted));
-    this.els.soundBtn.textContent = muted ? "Tiếng gỗ: Tắt" : "Tiếng gỗ: Bật";
+    this.els.soundBtn.setAttribute(
+      "aria-label",
+      muted ? "Bật tiếng gỗ" : "Tắt tiếng gỗ",
+    );
+    this.els.soundBtn.title = muted ? "Tiếng gỗ đang tắt" : "Tiếng gỗ đang bật";
+    this.els.soundBtn.classList.toggle("muted", muted);
   }
 
   canPlaySquare(sq) {

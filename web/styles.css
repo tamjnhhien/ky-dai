@@ -127,7 +127,7 @@ a:hover {
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 24px;
+  gap: 10px 12px;
   align-items: center;
   justify-content: space-between;
 }
@@ -136,23 +136,23 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px 10px;
 }
 
 .kd .day-muc {
   display: flex;
-  gap: 6px;
+  gap: 5px;
 }
 
 .kd .nut-muc {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 3px solid #2a1a10;
   background: #f4e3c1;
   color: #2a1a10;
   font-weight: 700;
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1;
   padding: 0;
 }
@@ -169,22 +169,47 @@ a:hover {
 .kd .nhom-nut {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .kd .nut-chinh,
-.kd .nut-phu {
+.kd .nut-phu,
+.kd .nut-am {
   font-weight: 600;
   font-size: 18px;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 14px;
   border: 3px solid #2a1a10;
   border-radius: 6px;
 }
 
-.kd .nut-phu {
+.kd .nut-phu,
+.kd .nut-am {
   background: #f4e3c1;
   color: #2a1a10;
+}
+
+.kd .nut-am {
+  width: 48px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+
+.kd .nut-am .gach-tat {
+  display: none;
+}
+
+.kd .nut-am.muted {
+  background: #e2c595;
+}
+
+.kd .nut-am.muted .song-am {
+  display: none;
+}
+
+.kd .nut-am.muted .gach-tat {
+  display: inline;
 }
 
 .kd .nut-chinh {
@@ -196,7 +221,7 @@ a:hover {
   background: #f4e3c1;
   display: flex;
   flex-direction: column;
-  padding: clamp(16px, 2.6vw, 32px) clamp(14px, 1.8vw, 26px) 20px;
+  padding: clamp(16px, 2.4vw, 28px) clamp(14px, 1.8vw, 26px) 22px;
   box-shadow: -8px 0 0 #2a1a10;
 }
 
@@ -215,7 +240,7 @@ a:hover {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 430px;
+  min-height: 390px;
   cursor: pointer;
 }
 
