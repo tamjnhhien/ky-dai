@@ -1,5 +1,6 @@
 #include "engine.hpp"
 
+#include <limits>
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -233,8 +234,10 @@ std::vector<std::string> Engine::handle_go(
   const int target_depth =
       std::min(LEVEL_DEPTH[static_cast<std::size_t>(*level)],
                9 - pos_.move_count());
+  // Kẹp trước khi ép về int: số quá lớn mà ép thẳng sẽ tràn thành số âm hoặc số nhỏ.
+  constexpr int64_t INT_LIMIT = std::numeric_limits<int>::max();
   const int node_budget =
-      max_nodes.has_value() ? static_cast<int>(*max_nodes) : 0;
+      static_cast<int>(std::min(max_nodes.value_or(0), INT_LIMIT));
   const int64_t time_budget = movetime_ms.value_or(-1);
 
   const SearchResult res =
@@ -242,7 +245,7 @@ std::vector<std::string> Engine::handle_go(
 
   std::vector<std::string> out;
   if (tree_depth.has_value()) {
-    const int max_ply = static_cast<int>(*tree_depth);
+    const int max_ply = static_cast<int>(std::min(*tree_depth, INT_LIMIT));
     out.reserve(res.tree.size() + 2);
     for (const auto& n : res.tree) {
       if (n.ply > max_ply) continue;
